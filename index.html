@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نشاط شحن وتفريغ المتسعة — فيزياء السادس العلمي (المنهج الوزاري التفاعلي)</title>
+<style>
+  :root {
+    --bg: #050811;
+    --panel: #0f172a;
+    --panel-2: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100vh;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  @media (max-width: 1024px) {
+    html, body { height: auto; overflow: auto; }
+  }
+
+  .ltr { direction: ltr; display: inline-block; unicode-bidi: isolate; }
+
+  .app {
+    height: 100vh;
+    display: grid;
+    grid-template-rows: 50px 1fr;
+    gap: 10px;
+    padding: 10px 14px;
+    max-width: 1580px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .topbar {
+    background: linear-gradient(90deg, #0f172a, #172554);
+    border: 1px solid #1e3a8a;
+    border-radius: 12px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .topbar h1 { font-size: 1.05rem; color: var(--cyan); }
+  .topbar .sub { font-size: 0.8rem; color: #cbd5e1; }
+
+  /* Main 3-Column Single-Screen Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 360px 1.25fr 0.95fr;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .card-header {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--cyan);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Left Column: Textbook Structure (أدوات النشاط - خطوات النشاط - الاستنتاج) */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    padding: 7px 4px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .tab-btn.active {
+    background: var(--cyan);
+    color: #050811;
+  }
+
+  .tab-content {
+    flex: 1;
+    overflow-y: auto;
+    padding-left: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Custom thin scrollbar inside textbook panel only */
+  .tab-content::-webkit-scrollbar { width: 4px; }
+  .tab-content::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .tool-chip {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .tool-chip:hover {
+    border-color: var(--cyan);
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  .step-card {
+    background: var(--panel-2);
+    border-right: 4px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .step-card:hover { border-right-color: var(--cyan); }
+  .step-card.active-step {
+    border-right-color: var(--emerald);
+    background: rgba(16, 185, 129, 0.12);
+  }
+
+  .step-card h4 { font-size: 0.84rem; color: var(--text); margin-bottom: 3px; }
+  .step-card p { font-size: 0.79rem; color: #cbd5e1; line-height: 1.5; }
+
+  .conclusion-box {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: #e2e8f0;
+  }
+
+  .conclusion-box strong { color: #6ee7b7; }
+
+  /* Quick Action Controls at bottom of Left Column */
+  .action-bar {
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .switch-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .act-btn {
+    padding: 8px 4px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .act-btn.on-open { border-color: var(--rose); background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+  .act-btn.on-charge { border-color: var(--emerald); background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  .act-btn.on-discharge { border-color: var(--amber); background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+
+  .sliders-mini {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .s-box {
+    background: rgba(5, 8, 17, 0.6);
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid #1e293b;
+    font-size: 0.75rem;
+  }
+
+  .s-box div { display: flex; justify-content: space-between; margin-bottom: 2px; }
+  .s-box span:last-child { color: var(--cyan); font-family: monospace; font-weight: 700; }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); height: 4px; }
+
+  /* Canvas & Live Readouts */
+  .canvas-wrap {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    background: #03060c;
+    border-radius: 10px;
+    border: 1px solid #1e293b;
+    display: block;
+  }
+
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+
+  .r-pill {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 6px;
+    text-align: center;
+  }
+
+  .r-pill small { display: block; font-size: 0.7rem; color: var(--muted); }
+  .r-pill strong { font-size: 0.95rem; font-family: monospace; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Header -->
+  <header class="topbar">
+    <h1>⚡ مختبر الفيزياء التفاعلي للسادس العلمي — نشاط شحن وتفريغ المتسعة (الفصل الأول)</h1>
+    <span class="sub">تصميم منهجي متكامل: الأدوات • الخطوات • الاستنتاج • المحاكاة الحية</span>
+  </header>
+
+  <!-- Single-Screen 3-Column Workspace -->
+  <main class="main-grid">
+    <!-- Column 1: Textbook Activity Structure + Controls -->
+    <section class="card">
+      <div class="card-header">
+        <span>📖 هيكل النشاط الوزاري</span>
+        <span style="font-size:0.75rem; color:var(--emerald);" id="step-indicator">اضغط على أي خطوة للتطبيق</span>
+      </div>
+
+      <!-- 3 Textbook Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-tools" onclick="sim.switchTab('tools')">1. أدوات النشاط</button>
+        <button class="tab-btn" id="tab-steps" onclick="sim.switchTab('steps')">2. خطوات النشاط</button>
+        <button class="tab-btn" id="tab-conc" onclick="sim.switchTab('conc')">3. الاستنتاج</button>
+      </div>
+
+      <!-- Tab 1: Tools -->
+      <div class="tab-content" id="pane-tools">
+        <p style="font-size:0.78rem; color:var(--muted);">مرّر المؤشر أو اضغط على أي أداة لتحديد موقعها على الدائرة:</p>
+        <div class="tools-grid">
+          <div class="tool-chip" onclick="sim.highlightPart('bat')">🔋 بطارية فولطيتها مناسبة</div>
+          <div class="tool-chip" onclick="sim.highlightPart('galvo')">🧭 كلفانوميتر (<span class="ltr">G</span>) صفره في الوسط</div>
+          <div class="tool-chip" onclick="sim.highlightPart('cap')">⏸️ متسعة (<span class="ltr">C</span>) ذات صفيحتين</div>
+          <div class="tool-chip" onclick="sim.highlightPart('switch')">🔀 مفتاح مزدوج (<span class="ltr">K</span>)</div>
+          <div class="tool-chip" onclick="sim.highlightPart('res')">〰️ مقاومة ثابتة (<span class="ltr">R</span>)</div>
+          <div class="tool-chip" onclick="sim.highlightPart('bulbs')">💡 مصباحان متماثلان (<span class="ltr">L1, L2</span>)</div>
+          <div class="tool-chip" style="grid-column: span 2;" onclick="sim.highlightPart('wires')">🔌 أسلاك توصيل معزولة</div>
+        </div>
+        <div class="conclusion-box" style="margin-top:auto;">
+          <strong>ملاحظة للطلاب:</strong> الكلفانوميتر (<span class="ltr">G</span>) صفره في الوسط لكي يتحسس <strong>اتجاه التيار</strong> (يميناً عند الشحن، ويساراً عند التفريغ).
+        </div>
+      </div>
+
+      <!-- Tab 2: Steps (Interactive Clickable Steps!) -->
+      <div class="tab-content hidden" id="pane-steps">
+        <div class="step-card active-step" id="st-1" onclick="sim.runStep(1)">
+          <h4>الخطوة (1): ربط الدائرة الكهربائية</h4>
+          <p>نربط الدائرة كما في الشكل بحيث يكون المفتاح (<span class="ltr">K</span>) مفتوحاً والمتسعة غير مشحونة (<span class="ltr">ΔVc = 0</span>).</p>
+        </div>
+        <div class="step-card" id="st-2" onclick="sim.runStep(2)">
+          <h4>الخطوة (2): الشحن — وضع المفتاح على الموقع (1)</h4>
+          <p>نلاحظ انحراف مؤشر الكلفانوميتر (<span class="ltr">G</span>) لحظياً نحو اليمين وتوهج المصباح (<span class="ltr">L1</span>) بضوء ساطع لبرهة ثم ينطفئ، ويعود المؤشر للصفر!</p>
+        </div>
+        <div class="step-card" id="st-3" onclick="sim.runStep(3)">
+          <h4>الخطوة (3): التفريغ — وضع المفتاح على الموقع (2)</h4>
+          <p>نلاحظ انحراف مؤشر (<span class="ltr">G</span>) لحظياً نحو اليسار وتوهج المصباح (<span class="ltr">L2</span>) لبرهة ثم ينطفئ، ويعود المؤشر للصفر!</p>
+        </div>
+      </div>
+
+      <!-- Tab 3: Conclusion -->
+      <div class="tab-content hidden" id="pane-conc">
+        <div class="conclusion-box">
+          <strong>أولاً: سبب عودة مؤشر الكلفانوميتر للصفر في الحالتين:</strong><br>
+          • <strong>عند الشحن:</strong> بعد اكتمال شحن المتسعة يتساوى جهد كل صفيحة مع قطب البطارية المتصل بها (<span class="ltr">ΔVc = ΔV_bat</span>)، فينعدم فرق الجهد على طرفي المقاومة ويصبح التيار (<span class="ltr">I = 0</span>).<br>
+          • <strong>عند التفريغ:</strong> تتعادل شحنة الصفيحتين ويصبح فرق جهد المتسعة (<span class="ltr">ΔVc = 0</span>)، فيتوقف مرور التيار في الدائرة.
+        </div>
+        <div class="conclusion-box" style="border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.08);">
+          <strong style="color:var(--cyan);">ثانياً: الاستنتاج الرياضي للمنحنيات البيانية:</strong><br>
+          • تيار الشحن يبدأ أعظم ما يمكن لحظة إغلاق الدائرة (<span class="ltr">I = ΔV_bat / R</span>) ويتناقص أسياً للصفر بمرور الزمن.<br>
+          • المتسعة المشحونة في دائرة التيار المستمر تعمل عمل <strong>مفتاح مفتوح</strong> بعد اكتمال شحنها.
+        </div>
+      </div>
+
+      <!-- Direct Switch Controls -->
+      <div class="action-bar">
+        <div class="switch-row">
+          <button class="act-btn on-open" id="btn-open" onclick="sim.runStep(1)">⚪ فتح (OFF)</button>
+          <button class="act-btn" id="btn-charge" onclick="sim.runStep(2)">🟢 شحن (K→1)</button>
+          <button class="act-btn" id="btn-discharge" onclick="sim.runStep(3)">🟠 تفريغ (K→2)</button>
+        </div>
+        <div class="sliders-mini">
+          <div class="s-box">
+            <div><span>السعة (<span class="ltr">C</span>)</span><span class="ltr" id="lbl-c">100 μF</span></div>
+            <input type="range" id="in-c" min="40" max="200" step="20" value="100" oninput="sim.updateParams()">
+          </div>
+          <div class="s-box">
+            <div><span>المقاومة (<span class="ltr">R</span>)</span><span class="ltr" id="lbl-r">20 kΩ</span></div>
+            <input type="range" id="in-r" min="10" max="50" step="5" value="20" oninput="sim.updateParams()">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Column 2: Interactive Textbook Circuit -->
+    <section class="card">
+      <div class="card-header">
+        <span>🔌 مخطط دائرة النشاط (مطابق للكتاب المنهجي)</span>
+        <span style="font-size:0.78rem; color:var(--emerald);" id="live-status">الحالة: الدائرة مفتوحة</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="circuitCanvas" width="640" height="460"></canvas>
+      </div>
+      <div class="readouts">
+        <div class="r-pill">
+          <small>جهد المتسعة (<span class="ltr">ΔVc</span>)</small>
+          <strong class="ltr" id="val-vc" style="color:var(--emerald);">0.00 V</strong>
+        </div>
+        <div class="r-pill">
+          <small>تيار الدائرة (<span class="ltr">I</span>)</small>
+          <strong class="ltr" id="val-i" style="color:var(--cyan);">0.00 mA</strong>
+        </div>
+        <div class="r-pill">
+          <small>الشحنة (<span class="ltr">Q</span>)</small>
+          <strong class="ltr" id="val-q" style="color:var(--amber);">0 μC</strong>
+        </div>
+        <div class="r-pill">
+          <small>حالة المتسعة</small>
+          <strong id="val-state" style="font-size:0.82rem; color:var(--text);">مفرغة (0%)</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Column 3: Synchronized Graphs -->
+    <section class="card">
+      <div class="card-header">
+        <span>📈 المنحنيات البيانية للنشاط</span>
+        <button onclick="sim.clearHistory()" style="background:#1e293b; color:#cbd5e1; border:1px solid #334155; border-radius:6px; padding:2px 8px; font-size:0.74rem; cursor:pointer;">مسح المنحنى</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="graphCanvas" width="480" height="510"></canvas>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/**
+ * Physics Engine & High-FPS Vector Canvas Renderer
+ * Iraqi 6th Preparatory Physics Curriculum — Chapter 1 (Capacitor Charging & Discharging)
+ */
+class CapacitorCurriculumEngine {
+  constructor() {
+    this.mode = "open"; // 'open', 'charge', 'discharge'
+    this.Vbat = 12;
+    this.C = 100e-6;
+    this.R = 20e3;
+
+    this.Vc = 0;
+    this.I = 0;
+    this.galvoAngle = 0;
+    this.highlight = null;
+    this.highlightTimer = 0;
+
+    this.history = [];
+    this.maxHistory = 250;
+    this.phase = 0;
+
+    this.cCanvas = document.getElementById("circuitCanvas");
+    this.cCtx = this.cCanvas.getContext("2d");
+    this.gCanvas = document.getElementById("graphCanvas");
+    this.gCtx = this.gCanvas.getContext("2d");
+
+    this.lastTime = performance.now();
+    this.updateParams();
+    this.loop(this.lastTime);
+  }
+
+  switchTab(tab) {
+    ["tools", "steps", "conc"].forEach(t => {
+      document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      document.getElementById("pane-" + t).classList.toggle("hidden", t !== tab);
+    });
+  }
+
+  highlightPart(part) {
+    this.highlight = part;
+    this.highlightTimer = 2.2; // seconds
+  }
+
+  runStep(stepNum) {
+    [1, 2, 3].forEach(n => document.getElementById("st-" + n).classList.toggle("active-step", n === stepNum));
+
+    document.getElementById("btn-open").className = "act-btn" + (stepNum === 1 ? " on-open" : "");
+    document.getElementById("btn-charge").className = "act-btn" + (stepNum === 2 ? " on-charge" : "");
+    document.getElementById("btn-discharge").className = "act-btn" + (stepNum === 3 ? " on-discharge" : "");
+
+    const statusEl = document.getElementById("live-status");
+
+    if (stepNum === 1) {
+      this.mode = "open";
+      this.Vc = 0;
+      this.I = 0;
+      this.history = [];
+      statusEl.textContent = "الخطوة 1: الدائرة مفتوحة (المتسعة غير مشحونة)";
+      statusEl.style.color = "#fda4af";
+    } else if (stepNum === 2) {
+      this.mode = "charge";
+      statusEl.textContent = "الخطوة 2: المفتاح على (1) — عملية الشحن جارية";
+      statusEl.style.color = "#10b981";
+    } else if (stepNum === 3) {
+      this.mode = "discharge";
+      statusEl.textContent = "الخطوة 3: المفتاح على (2) — عملية التفريغ جارية";
+      statusEl.style.color = "#f59e0b";
+    }
+  }
+
+  updateParams() {
+    const cUf = parseFloat(document.getElementById("in-c").value);
+    const rK = parseFloat(document.getElementById("in-r").value);
+    this.C = cUf * 1e-6;
+    this.R = rK * 1e3;
+    document.getElementById("lbl-c").textContent = `${cUf} μF`;
+    document.getElementById("lbl-r").textContent = `${rK} kΩ`;
+  }
+
+  clearHistory() {
+    this.history = [];
+  }
+
+  stepPhysics(dt) {
+    if (this.highlightTimer > 0) {
+      this.highlightTimer -= dt;
+      if (this.highlightTimer <= 0) this.highlight = null;
+    }
+
+    const tau = this.R * this.C;
+    const simDt = dt * 1.35;
+
+    if (this.mode === "charge") {
+      this.Vc += (this.Vbat - this.Vc) * (1 - Math.exp(-simDt / tau));
+      this.I = (this.Vbat - this.Vc) / this.R;
+    } else if (this.mode === "discharge") {
+      this.Vc -= this.Vc * (1 - Math.exp(-simDt / tau));
+      this.I = -this.Vc / this.R;
+    } else {
+      this.I = 0;
+    }
+
+    const maxI = this.Vbat / this.R;
+    const targetAngle = maxI > 0 ? (this.I / maxI) * 0.8 : 0;
+    this.galvoAngle += (targetAngle - this.galvoAngle) * 0.18;
+    this.phase += (this.I / (maxI || 1)) * 0.14;
+
+    if (this.mode !== "open") {
+      this.history.push({
+        iNorm: maxI > 0 ? this.I / maxI : 0,
+        vNorm: this.Vc / this.Vbat
+      });
+      if (this.history.length > this.maxHistory) this.history.shift();
+    }
+
+    const qUc = this.Vc * this.C * 1e6;
+    const pct = Math.min(100, Math.max(0, (this.Vc / this.Vbat) * 100));
+    document.getElementById("val-vc").textContent = `${this.Vc.toFixed(2)} V`;
+    document.getElementById("val-i").textContent = `${(this.I * 1000).toFixed(2)} mA`;
+    document.getElementById("val-q").textContent = `${qUc.toFixed(0)} μC`;
+
+    const stText = document.getElementById("val-state");
+    if (pct > 98) {
+      stText.textContent = "مشحونة بالكامل (مفتاح مفتوح)";
+      stText.style.color = "#10b981";
+    } else if (pct < 2) {
+      stText.textContent = "مفرغة تماماً (0%)";
+      stText.style.color = "#94a3b8";
+    } else {
+      stText.textContent = `قيد التغير (${pct.toFixed(0)}%)`;
+      stText.style.color = "#38bdf8";
+    }
+  }
+
+  drawHighlightRing(ctx, x, y, r) {
+    ctx.save();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawBulb(ctx, x, y, brightness, label, color) {
+    ctx.save();
+    if (brightness > 0.03) {
+      const grad = ctx.createRadialGradient(x, y, 3, x, y, 38 * brightness + 10);
+      grad.addColorStop(0, color);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, 46, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = brightness > 0.05 ? color : "#1e293b";
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = brightness > 0.2 ? "#050811" : "#94a3b8";
+    ctx.beginPath();
+    ctx.moveTo(x - 10, y - 10); ctx.lineTo(x + 10, y + 10);
+    ctx.moveTo(x + 10, y - 10); ctx.lineTo(x - 10, y + 10);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 12px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(label, x, y - 22);
+    ctx.restore();
+  }
+
+  drawResistor(ctx, x, y) {
+    ctx.save();
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x - 28, y);
+    const zig = [-20, -12, -4, 4, 12, 20];
+    zig.forEach((zx, i) => {
+      ctx.lineTo(x + zx, y + (i % 2 === 0 ? -7 : 7));
+    });
+    ctx.lineTo(x + 28, y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 11px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("R", x, y - 13);
+    ctx.restore();
+  }
+
+  drawGalvanometer(ctx, x, y) {
+    ctx.save();
+    ctx.fillStyle = "#0f172a";
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(x, y, 27, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 23);
+    ctx.lineTo(x, y - 17);
+    ctx.stroke();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("0", x, y - 9);
+    ctx.fillText("G", x, y + 19);
+
+    ctx.translate(x, y + 5);
+    ctx.rotate(this.galvoAngle);
+    ctx.strokeStyle = "#f43f5e";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -24);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawCircuit() {
+    const ctx = this.cCtx;
+    const w = this.cCanvas.width;
+    const h = this.cCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const maxI = this.Vbat / this.R;
+    const iRatio = maxI > 0 ? Math.abs(this.I) / maxI : 0;
+    const chargeRatio = Math.min(1, Math.max(0, this.Vc / this.Vbat));
+
+    const xLeft = 95, xMid = 320, xRight = 545;
+    const yTop = 72, ySwitch = 152, yBot = 402;
+
+    ctx.strokeStyle = this.highlight === "wires" ? "#38bdf8" : "#475569";
+    ctx.lineWidth = 3;
+
+    // Top-left path (Battery -> L1 -> Switch 1)
+    ctx.beginPath();
+    ctx.moveTo(xLeft, 195);
+    ctx.lineTo(xLeft, yTop);
+    ctx.lineTo(xMid - 45, yTop);
+    ctx.lineTo(xMid - 45, ySwitch - 24);
+    ctx.stroke();
+
+    // Top-right & bottom path (Switch 2 -> L2 -> Right -> Bottom -> Battery)
+    ctx.beginPath();
+    ctx.moveTo(xMid + 45, ySwitch - 24);
+    ctx.lineTo(xMid + 45, yTop);
+    ctx.lineTo(xRight, yTop);
+    ctx.lineTo(xRight, yBot);
+    ctx.lineTo(xLeft, yBot);
+    ctx.lineTo(xLeft, 245);
+    ctx.stroke();
+
+    // Center branch (Switch K -> G -> R -> C -> Bottom)
+    ctx.beginPath();
+    ctx.moveTo(xMid, ySwitch + 20);
+    ctx.lineTo(xMid, 200);
+    ctx.moveTo(xMid, 254);
+    ctx.lineTo(xMid, 315);
+    ctx.moveTo(xMid, 348);
+    ctx.lineTo(xMid, yBot);
+    ctx.stroke();
+
+    // Battery (Left)
+    ctx.strokeStyle = "#10b981";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(xLeft - 22, 195); ctx.lineTo(xLeft + 22, 195); ctx.stroke();
+    ctx.strokeStyle = "#f43f5e";
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(xLeft - 12, 212); ctx.lineTo(xLeft + 12, 212); ctx.stroke();
+    ctx.strokeStyle = "#10b981";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(xLeft - 22, 228); ctx.lineTo(xLeft + 22, 228); ctx.stroke();
+    ctx.strokeStyle = "#f43f5e";
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(xLeft - 12, 245); ctx.lineTo(xLeft + 12, 245); ctx.stroke();
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "bold 12px system-ui";
+    ctx.textAlign = "right";
+    ctx.fillText("بطارية", xLeft - 28, 218);
+    ctx.fillText(`${this.Vbat}V`, xLeft - 28, 236);
+    if (this.highlight === "bat") this.drawHighlightRing(ctx, xLeft, 220, 42);
+
+    // Bulbs L1 & L2
+    this.drawBulb(ctx, 185, yTop, this.mode === "charge" ? iRatio : 0, "L1", "#10b981");
+    this.drawBulb(ctx, 455, yTop, this.mode === "discharge" ? iRatio : 0, "L2", "#f59e0b");
+    if (this.highlight === "bulbs") {
+      this.drawHighlightRing(ctx, 185, yTop, 30);
+      this.drawHighlightRing(ctx, 455, yTop, 30);
+    }
+
+    // Switch K
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath(); ctx.arc(xMid - 45, ySwitch - 24, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(xMid + 45, ySwitch - 24, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(xMid, ySwitch + 20, 6, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 13px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("(1)", xMid - 45, ySwitch - 35);
+    ctx.fillText("(2)", xMid + 45, ySwitch - 35);
+    ctx.fillText("K", xMid + 18, ySwitch + 24);
+
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(xMid, ySwitch + 20);
+    if (this.mode === "charge") ctx.lineTo(xMid - 45, ySwitch - 24);
+    else if (this.mode === "discharge") ctx.lineTo(xMid + 45, ySwitch - 24);
+    else ctx.lineTo(xMid, ySwitch - 28);
+    ctx.stroke();
+    if (this.highlight === "switch") this.drawHighlightRing(ctx, xMid, ySwitch, 56);
+
+    // Galvanometer G
+    this.drawGalvanometer(ctx, xMid, 227);
+    if (this.highlight === "galvo") this.drawHighlightRing(ctx, xMid, 227, 36);
+
+    // Resistor R (between G and C)
+    this.drawResistor(ctx, xMid, 278);
+    if (this.highlight === "res") this.drawHighlightRing(ctx, xMid, 278, 34);
+
+    // Capacitor C
+    const plateW = 94;
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(xMid - plateW / 2, 315);
+    ctx.lineTo(xMid + plateW / 2, 315);
+    ctx.moveTo(xMid - plateW / 2, 348);
+    ctx.lineTo(xMid + plateW / 2, 348);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 13px system-ui";
+    ctx.textAlign = "right";
+    ctx.fillText("المتسعة (C)", xMid - plateW / 2 - 12, 336);
+    if (this.highlight === "cap") this.drawHighlightRing(ctx, xMid, 331, 56);
+
+    // Accumulated Charges + and -
+    const numCharges = Math.round(chargeRatio * 7);
+    ctx.font = "bold 13px monospace";
+    ctx.textAlign = "center";
+    for (let k = 0; k < numCharges; k++) {
+      const cx = xMid - 36 + k * 12;
+      ctx.fillStyle = "#10b981";
+      ctx.fillText("+", cx, 308);
+      ctx.fillStyle = "#f43f5e";
+      ctx.fillText("−", cx, 364);
+    }
+
+    // Electric Field Lines inside Capacitor
+    if (numCharges > 0) {
+      ctx.strokeStyle = `rgba(56, 189, 248, ${0.25 + chargeRatio * 0.65})`;
+      ctx.lineWidth = 1.5;
+      for (let k = 0; k < numCharges; k++) {
+        const cx = xMid - 36 + k * 12;
+        ctx.beginPath();
+        ctx.moveTo(cx, 320);
+        ctx.lineTo(cx, 342);
+        ctx.lineTo(cx - 3, 337);
+        ctx.moveTo(cx, 342);
+        ctx.lineTo(cx + 3, 337);
+        ctx.stroke();
+      }
+    }
+
+    // Current Flow Particles
+    if (iRatio > 0.02) {
+      ctx.fillStyle = this.mode === "charge" ? "#10b981" : "#f59e0b";
+      const pts = this.mode === "charge"
+        ? [[xLeft, 195], [xLeft, yTop], [xMid - 45, yTop], [xMid, ySwitch + 20], [xMid, 315]]
+        : [[xMid, 315], [xMid, ySwitch + 20], [xMid + 45, yTop], [xRight, yTop], [xRight, yBot], [xMid, yBot], [xMid, 348]];
+
+      for (let s = 0; s < pts.length - 1; s++) {
+        const [x1, y1] = pts[s];
+        const [x2, y2] = pts[s + 1];
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const step = 36;
+        const offset = ((this.phase * 140) % step + step) % step;
+        for (let d = offset; d < dist; d += step) {
+          const t = d / dist;
+          ctx.beginPath();
+          ctx.arc(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+
+  drawGraphs() {
+    const ctx = this.gCtx;
+    const w = this.gCanvas.width;
+    const h = this.gCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const drawSubPlot = (topY, plotH, title, subNote, yTopLbl, yZeroLbl, yBotLbl, dataKey, color, isSigned) => {
+      const padL = 54, padR = 16;
+      const pw = w - padL - padR;
+      const zeroY = isSigned ? topY + plotH / 2 + 6 : topY + plotH - 22;
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 12px system-ui";
+      ctx.textAlign = "right";
+      ctx.fillText(title, w - 14, topY + 15);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10.5px system-ui";
+      ctx.fillText(subNote, w - 14, topY + 31);
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, topY + 38);
+      ctx.lineTo(padL, topY + plotH - 12);
+      ctx.moveTo(padL, zeroY);
+      ctx.lineTo(padL + pw, zeroY);
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10px monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(yTopLbl, padL - 6, topY + 44);
+      ctx.fillText(yZeroLbl, padL - 6, zeroY + 4);
+      if (isSigned) ctx.fillText(yBotLbl, padL - 6, topY + plotH - 14);
+
+      if (this.history.length > 1) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        const amp = isSigned ? (plotH / 2 - 36) : (plotH - 64);
+        this.history.forEach((pt, idx) => {
+          const x = padL + (idx / (this.maxHistory - 1)) * pw;
+          const y = zeroY - pt[dataKey] * amp;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+    };
+
+    drawSubPlot(
+      6, 240,
+      "1. منحنى تيار الشحن والتفريغ (I) مع الزمن (t)",
+      "يبدأ أعظم ما يمكن (I = ΔV_bat / R) ثم يتلاشى للصفر",
+      "+I_max", "0", "-I_max",
+      "iNorm", "#38bdf8", true
+    );
+
+    ctx.strokeStyle = "#1e293b";
+    ctx.beginPath(); ctx.moveTo(12, 255); ctx.lineTo(w - 12, 255); ctx.stroke();
+
+    drawSubPlot(
+      262, 240,
+      "2. منحنى فرق جهد المتسعة (ΔVc) والشحنة (Q)",
+      "ينمو تدريجياً حتى يساوي جهد البطارية (ΔVc = ΔV_bat)",
+      "ΔV_bat", "0", "",
+      "vNorm", "#10b981", false
+    );
+  }
+
+  loop(now) {
+    const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+    this.lastTime = now;
+
+    this.stepPhysics(dt);
+    this.drawCircuit();
+    this.drawGraphs();
+
+    requestAnimationFrame((t) => this.loop(t));
+  }
+}
+
+const sim = new CapacitorCurriculumEngine();
+</script>
+</body>
+</html>
